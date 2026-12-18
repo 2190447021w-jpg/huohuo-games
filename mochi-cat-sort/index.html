@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- huohuo-platform:standalone -->
+<script>window.HUOHUO_TARGET = "standalone";</script>
+
+<!-- /huohuo-platform -->
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Mochi Cat Sort: Dessert Shelf</title>
+  <style>
+    html, body, #stage, #game-canvas { touch-action: none; }
+  </style>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <div id="stage">
+      <!-- Top HUD -->
+      <header class="hud-top">
+        <div class="hud-left">
+          <div class="pill" id="level-pill">Lv.1</div>
+          <div class="pill coin-pill" id="coin-pill">🪙 <span id="coin-val">0</span></div>
+        </div>
+        <div class="hud-right">
+          <button class="icon-btn shop-btn" id="btn-shop" aria-label="Bakery Shop">
+            🐾 <span id="shop-label">Shop</span>
+            <span class="badge-dot" id="shop-dot" hidden></span>
+          </button>
+          <button class="icon-btn" id="btn-lang" aria-label="Language">EN</button>
+          <button class="icon-btn" id="btn-mute" aria-label="Audio">🔊</button>
+        </div>
+      </header>
+
+      <!-- Playfield Canvas -->
+      <main class="canvas-wrap">
+        <div class="welcome-pill" id="welcome-pill">Match 3 desserts on a shelf!</div>
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Dynamic Stuck Help Banner -->
+        <div class="stuck-banner hidden" id="stuck-banner">
+          <div class="stuck-text" id="stuck-text">Shelves full! Need a hand?</div>
+          <div class="stuck-actions">
+            <button class="btn btn-sm btn-ad" id="stuck-extra-btn">🎬 +1 Shelf</button>
+            <button class="btn btn-sm btn-ghost" id="stuck-retry-btn">Retry</button>
+          </div>
+        </div>
+      </main>
+
+      <!-- Bottom Booster Bar -->
+      <footer class="hud-bottom">
+        <button class="booster-btn" id="btn-undo">
+          <span class="booster-badge" id="badge-undo">2</span>
+          <span class="booster-icon">↩️</span>
+          <span class="booster-label" id="lbl-undo">Undo</span>
+        </button>
+        <button class="booster-btn" id="btn-shuffle">
+          <span class="booster-badge" id="badge-shuffle">1</span>
+          <span class="booster-icon">🔀</span>
+          <span class="booster-label" id="lbl-shuffle">Shuffle</span>
+        </button>
+        <button class="booster-btn" id="btn-extra">
+          <span class="booster-badge ad-badge" id="badge-extra">🎬</span>
+          <span class="booster-icon">➕</span>
+          <span class="booster-label" id="lbl-extra">+1 Shelf</span>
+        </button>
+        <button class="booster-btn" id="btn-restart">
+          <span class="booster-icon">🔄</span>
+          <span class="booster-label" id="lbl-restart">Restart</span>
+        </button>
+      </footer>
+
+      <!-- Toast -->
+      <div class="toast hidden" id="toast"></div>
+
+      <!-- Level Clear Modal -->
+      <div class="modal-backdrop hidden" id="modal-clear">
+        <div class="modal-card">
+          <h2 class="modal-title" id="clear-title">Order Packed! 🎀</h2>
+          <p class="modal-sub" id="clear-sub">Mochi Cat is thrilled with your tidy shelves!</p>
+          <div class="reward-box" id="clear-reward-box">🪙 +<span id="clear-coins">30</span></div>
+          <div class="modal-stack">
+            <button class="btn btn-primary" id="btn-next-level">Next Level →</button>
+            <button class="btn btn-ad" id="btn-double-coins">🎬 Watch Ad · ×2 Coins</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bakery Shop & Daily Gift Modal -->
+      <div class="modal-backdrop hidden" id="modal-shop">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2 class="modal-title" id="shop-title">Mochi Bakery 🐾</h2>
+            <button class="icon-btn" id="btn-close-shop" aria-label="Close">✕</button>
+          </div>
+          <div class="shop-tabs">
+            <button class="shop-tab active" data-tab="cats" id="tab-cats">Cat Staff</button>
+            <button class="shop-tab" data-tab="decor" id="tab-decor">Decor</button>
+            <button class="shop-tab" data-tab="daily" id="tab-daily">Daily Gift</button>
+          </div>
+          <div class="shop-list" id="shop-list"></div>
+          <button class="btn btn-ghost" style="width:100%" id="btn-close-shop-bottom">Back to Shelves</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="sdk-adapter.js"></script>
+  <script src="audio.js"></script>
+  <script src="levels.js"></script>
+  <script src="art.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
