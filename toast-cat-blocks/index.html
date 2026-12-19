@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- huohuo-platform:standalone -->
+<script>window.HUOHUO_TARGET = "standalone";</script>
+
+<!-- /huohuo-platform -->
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Toast Cat Blocks: Cozy Bakery</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="sdk-adapter.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">🍞</span>
+        <div class="brand-text">
+          <h1 id="ui-title">Toast Cat Blocks</h1>
+          <span id="ui-subtitle" class="subtitle">Cozy Bakery</span>
+        </div>
+      </div>
+
+      <div class="hud-pills">
+        <div class="pill score-pill">
+          <span id="lbl-score" class="pill-label">SCORE</span>
+          <strong id="val-score">0</strong>
+        </div>
+        <div class="pill best-pill">
+          <span id="lbl-best" class="pill-label">BEST</span>
+          <strong id="val-best">0</strong>
+        </div>
+        <div class="pill coin-pill">
+          <span class="coin-icon">🪙</span>
+          <strong id="val-coins">0</strong>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-mode" class="icon-btn mode-btn" type="button" aria-label="Mode">📅 Daily</button>
+        <button id="btn-shop" class="icon-btn" type="button" aria-label="Shop">🛍️</button>
+        <button id="btn-lang" class="icon-btn lang-btn" type="button">中文</button>
+        <button id="btn-mute" class="icon-btn" type="button" aria-label="Mute">🔊</button>
+        <button id="btn-restart" class="icon-btn" type="button" aria-label="Restart">↻</button>
+      </div>
+    </header>
+
+    <main class="stage-layout">
+      <aside class="side-panel left-panel">
+        <section class="card order-card" id="order-card-desktop">
+          <div class="card-head">
+            <span id="lbl-order" class="card-title">BAKERY ORDER</span>
+            <span id="order-reward" class="reward-tag">+40 🪙</span>
+          </div>
+          <div class="order-body">
+            <div class="order-icon" id="order-icon">🥐</div>
+            <div class="order-info">
+              <div id="order-desc" class="order-desc">Clear 2 lines at once</div>
+              <div class="progress-track"><div id="order-bar" class="progress-fill"></div></div>
+              <div id="order-progress" class="order-progress">0 / 1</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card status-card" id="status-card">
+          <div class="card-head">
+            <span id="lbl-mode-card" class="card-title">CLASSIC ENDLESS</span>
+            <span id="streak-badge" class="combo-badge hidden">STREAK ×2</span>
+          </div>
+          <div class="status-body">
+            <div class="stat-row">
+              <span id="lbl-lines">Lines Cleared</span>
+              <strong id="val-lines">0</strong>
+            </div>
+            <div class="stat-row">
+              <span id="lbl-streak">Best Streak</span>
+              <strong id="val-streak">0</strong>
+            </div>
+            <div id="daily-goal-box" class="daily-goal-box hidden">
+              <div class="daily-goal-head">
+                <span id="lbl-daily-goal">Daily Goal: 1,200</span>
+                <span id="daily-chest-tag" class="reward-tag">+150 🪙</span>
+              </div>
+              <div class="progress-track"><div id="daily-bar" class="progress-fill daily-fill"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card booster-card">
+          <div class="card-head">
+            <span id="lbl-boosters" class="card-title">BAKERY BOOSTERS</span>
+          </div>
+          <div class="booster-grid">
+            <button id="btn-reroll" class="booster-btn" type="button">
+              <span class="b-ico">🔄</span>
+              <span class="b-txt">
+                <strong id="lbl-reroll">Refresh Tray</strong>
+                <small id="sub-reroll">🎬 Watch Ad</small>
+              </span>
+            </button>
+            <button id="btn-hammer" class="booster-btn" type="button">
+              <span class="b-ico">🔨</span>
+              <span class="b-txt">
+                <strong id="lbl-hammer">3×3 Hammer</strong>
+                <small id="sub-hammer">🎬 Watch Ad</small>
+              </span>
+            </button>
+          </div>
+          <div id="hammer-banner" class="hammer-banner hidden">
+            <span id="lbl-hammer-hint">Tap any cell on the tray to clear a 3×3 area!</span>
+            <button id="btn-hammer-cancel" type="button">✕</button>
+          </div>
+        </section>
+      </aside>
+
+      <section class="game-column">
+        <div class="mobile-strip">
+          <div class="mobile-order" id="mobile-order-box">
+            <span class="mo-badge" id="m-order-icon">🥐</span>
+            <span id="m-order-desc" class="mo-text">Clear 2 lines at once</span>
+            <span id="m-order-prog" class="mo-prog">0/1</span>
+            <span id="m-order-rew" class="mo-rew">+40🪙</span>
+          </div>
+          <div class="mobile-streak hidden" id="m-streak-box">🔥×<span id="m-streak-val">2</span></div>
+        </div>
+
+        <div class="canvas-shell" id="canvas-shell">
+          <canvas id="game-canvas" width="460" height="680" style="touch-action:none"></canvas>
+          <div id="toast-layer" class="toast-layer"></div>
+        </div>
+
+        <div class="mobile-boosters">
+          <button id="m-btn-reroll" class="m-booster-btn" type="button">🔄 <span id="m-lbl-reroll">Refresh</span> <em>AD</em></button>
+          <button id="m-btn-hammer" class="m-booster-btn" type="button">🔨 <span id="m-lbl-hammer">Hammer</span> <em>AD</em></button>
+          <button id="m-btn-mode" class="m-booster-btn secondary" type="button">📅 <span id="m-lbl-mode">Daily</span></button>
+        </div>
+      </section>
+
+      <aside class="side-panel right-panel">
+        <section class="card menu-card">
+          <div class="card-head">
+            <span id="lbl-flavors" class="card-title">PASTRY FLAVORS</span>
+            <span class="reward-tag">6</span>
+          </div>
+          <div id="flavor-list" class="flavor-list"></div>
+        </section>
+
+        <section class="card tips-card">
+          <div class="card-head">
+            <span id="lbl-tips-title" class="card-title">BAKER TIPS</span>
+          </div>
+          <ul class="tips-list">
+            <li id="tip-1">Complete rows &amp; columns to bake and clear them.</li>
+            <li id="tip-2">Clear multiple lines at once for huge combo bonuses!</li>
+            <li id="tip-3">Keep clearing on back-to-back turns to build a Streak.</li>
+          </ul>
+        </section>
+
+        <div class="controls-tip" id="lbl-controls">
+          Drag pieces onto the 8×8 tray · Or click a piece, then click the tray
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Shop Modal -->
+  <div id="modal-shop" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card shop-modal">
+      <div class="modal-head">
+        <h2 id="lbl-shop-title">Cat Bakery Shop</h2>
+        <div class="modal-coins">🪙 <span id="shop-coins">0</span></div>
+        <button id="btn-shop-close" class="close-btn" type="button">✕</button>
+      </div>
+      <div class="shop-tabs">
+        <button id="tab-skins" class="tab-btn active" type="button">Cat Bakers</button>
+        <button id="tab-themes" class="tab-btn" type="button">Tray Themes</button>
+      </div>
+      <div id="shop-grid" class="shop-grid"></div>
+    </div>
+  </div>
+
+  <!-- Game Over / No Moves Modal -->
+  <div id="modal-gameover" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card gameover-modal">
+      <div class="go-badge">🐾</div>
+      <h2 id="lbl-go-title">Tray Full!</h2>
+      <p id="lbl-go-sub" class="go-sub">What a cozy baking session!</p>
+      <div class="go-stats">
+        <div class="go-stat">
+          <span id="lbl-go-score">SCORE</span>
+          <strong id="go-score">0</strong>
+        </div>
+        <div class="go-stat">
+          <span id="lbl-go-best">BEST</span>
+          <strong id="go-best">0</strong>
+        </div>
+        <div class="go-stat">
+          <span id="lbl-go-lines">LINES</span>
+          <strong id="go-lines">0</strong>
+        </div>
+        <div class="go-stat">
+          <span id="lbl-go-coins">COINS</span>
+          <strong id="go-coins">+0 🪙</strong>
+        </div>
+      </div>
+      <div class="go-actions">
+        <button id="btn-revive" class="primary-btn revive-btn" type="button">
+          ✨ <span id="lbl-revive">Clear 4×4 &amp; Continue</span> <small id="sub-revive">🎬 AD</small>
+        </button>
+        <button id="btn-double-coins" class="secondary-btn double-btn" type="button">
+          🪙 <span id="lbl-double">Double Run Coins</span> <small id="sub-double">🎬 AD</small>
+        </button>
+        <button id="btn-play-again" class="ghost-btn" type="button">
+          ↻ <span id="lbl-play-again">Bake Again</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Complete Modal -->
+  <div id="modal-daily" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card gameover-modal">
+      <div class="go-badge">🏆</div>
+      <h2 id="lbl-daily-win">Daily Bake Complete!</h2>
+      <p id="lbl-daily-sub" class="go-sub">You opened today's Bakery Treasure Chest!</p>
+      <div class="daily-reward-pill">+150 🪙</div>
+      <div class="go-actions">
+        <button id="btn-daily-double" class="primary-btn revive-btn" type="button">
+          🪙 <span id="lbl-daily-double">Double Chest (+150 🪙)</span> <small>🎬 AD</small>
+        </button>
+        <button id="btn-daily-continue" class="secondary-btn" type="button">
+          🍞 <span id="lbl-daily-continue">Keep Baking</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="art.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
