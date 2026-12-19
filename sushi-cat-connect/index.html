@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- huohuo-platform:standalone -->
+<script>window.HUOHUO_TARGET = "standalone";</script>
+
+<!-- /huohuo-platform -->
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Sushi Cat Connect: Conveyor Link</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ffe2c6'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='40'%3E%F0%9F%8D%A3%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="sdk-adapter.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">🍣</span>
+        <div class="brand-text">
+          <h1 id="ui-title">Sushi Cat Connect</h1>
+          <span id="ui-subtitle" class="subtitle">Conveyor Link</span>
+        </div>
+      </div>
+
+      <div class="hud-pills">
+        <div class="pill level-pill">
+          <span id="lbl-level" class="pill-label">LEVEL</span>
+          <strong id="val-level">1</strong>
+        </div>
+        <div class="pill score-pill">
+          <span id="lbl-score" class="pill-label">SCORE</span>
+          <strong id="val-score">0</strong>
+        </div>
+        <div class="pill best-pill">
+          <span id="lbl-best" class="pill-label">BEST</span>
+          <strong id="val-best">0</strong>
+        </div>
+        <div class="pill coin-pill">
+          <span class="coin-icon">🪙</span>
+          <strong id="val-coins">0</strong>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-mode" class="icon-btn mode-btn" type="button" aria-label="Mode">♾️ Endless</button>
+        <button id="btn-shop" class="icon-btn" type="button" aria-label="Shop">🛍️</button>
+        <button id="btn-lang" class="icon-btn lang-btn" type="button">中文</button>
+        <button id="btn-mute" class="icon-btn" type="button" aria-label="Mute">🔊</button>
+        <button id="btn-restart" class="icon-btn" type="button" aria-label="Restart">↻</button>
+      </div>
+    </header>
+
+    <main class="stage-layout">
+      <aside class="side-panel left-panel">
+        <section class="card status-card">
+          <div class="card-head">
+            <span id="lbl-stage-card" class="card-title">SUSHI CONVEYOR</span>
+            <span id="gravity-tag" class="reward-tag">STATIC</span>
+          </div>
+          <div class="status-body">
+            <div class="stat-row">
+              <span id="lbl-pairs-left">Pairs Left</span>
+              <strong id="val-pairs-left">18</strong>
+            </div>
+            <div class="stat-row">
+              <span id="lbl-combo-best">Best Combo</span>
+              <strong id="val-combo-best">×1</strong>
+            </div>
+            <div class="timer-block">
+              <div class="timer-head">
+                <span id="lbl-time">TIME</span>
+                <strong id="val-time">100s</strong>
+              </div>
+              <div class="progress-track"><div id="time-bar" class="progress-fill time-fill"></div></div>
+            </div>
+            <div class="timer-block">
+              <div class="timer-head">
+                <span id="lbl-combo-bar">COMBO</span>
+                <strong id="val-combo">×1</strong>
+              </div>
+              <div class="progress-track"><div id="combo-bar" class="progress-fill combo-fill"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card booster-card">
+          <div class="card-head">
+            <span id="lbl-boosters" class="card-title">CHEF BOOSTERS</span>
+          </div>
+          <div class="booster-grid">
+            <button id="btn-hint" class="booster-btn" type="button">
+              <span class="b-ico">💡</span>
+              <span class="b-txt">
+                <strong id="lbl-hint">Hint Pair</strong>
+                <small id="sub-hint">🎬 Watch Ad</small>
+              </span>
+            </button>
+            <button id="btn-shuffle" class="booster-btn" type="button">
+              <span class="b-ico">🔀</span>
+              <span class="b-txt">
+                <strong id="lbl-shuffle">Shuffle Board</strong>
+                <small id="sub-shuffle">🎬 Watch Ad</small>
+              </span>
+            </button>
+            <button id="btn-freeze" class="booster-btn" type="button">
+              <span class="b-ico">❄️</span>
+              <span class="b-txt">
+                <strong id="lbl-freeze">Freeze +30s</strong>
+                <small id="sub-freeze">🎬 Watch Ad</small>
+              </span>
+            </button>
+          </div>
+        </section>
+      </aside>
+
+      <section class="game-column">
+        <div class="mobile-strip">
+          <div class="mobile-meta">
+            <span id="m-gravity-tag" class="m-tag">STATIC</span>
+            <span class="m-stat">🍣 <strong id="m-pairs">18</strong></span>
+            <span class="m-stat">⏱️ <strong id="m-time">100s</strong></span>
+          </div>
+          <div class="mobile-combo hidden" id="m-combo-box">🔥×<span id="m-combo-val">2</span></div>
+        </div>
+
+        <div class="canvas-shell" id="canvas-shell">
+          <canvas id="game-canvas" width="540" height="620" style="touch-action:none"></canvas>
+          <div id="toast-layer" class="toast-layer"></div>
+        </div>
+
+        <div class="mobile-boosters">
+          <button id="m-btn-hint" class="m-booster-btn" type="button">💡 <span id="m-lbl-hint">Hint</span> <em>AD</em></button>
+          <button id="m-btn-shuffle" class="m-booster-btn" type="button">🔀 <span id="m-lbl-shuffle">Shuffle</span> <em>AD</em></button>
+          <button id="m-btn-freeze" class="m-booster-btn" type="button">❄️ <span id="m-lbl-freeze">+30s</span> <em>AD</em></button>
+          <button id="m-btn-mode" class="m-booster-btn secondary" type="button">♾️ <span id="m-lbl-mode">Endless</span></button>
+        </div>
+      </section>
+
+      <aside class="side-panel right-panel">
+        <section class="card menu-card">
+          <div class="card-head">
+            <span id="lbl-menu-title" class="card-title">SUSHI MENU</span>
+            <span class="reward-tag">14</span>
+          </div>
+          <div id="sushi-menu-list" class="menu-grid"></div>
+        </section>
+
+        <section class="card tips-card">
+          <div class="card-head">
+            <span id="lbl-tips-title" class="card-title">CHEF TIPS</span>
+          </div>
+          <ul class="tips-list">
+            <li id="tip-1">Connect matching sushi tiles with up to 2 bends (3 lines).</li>
+            <li id="tip-2">Paths can wrap around the outer edge of the board!</li>
+            <li id="tip-3">Chain quick matches to grow your Combo multiplier &amp; bonus time.</li>
+          </ul>
+        </section>
+
+        <div class="controls-tip" id="lbl-controls">
+          Tap or click two matching tiles · Auto-shuffles if no moves remain
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Shop Modal -->
+  <div id="modal-shop" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card shop-modal">
+      <div class="modal-head">
+        <h2 id="lbl-shop-title">Cat Sushi Bar Shop</h2>
+        <div class="modal-coins">🪙 <span id="shop-coins">0</span></div>
+        <button id="btn-shop-close" class="close-btn" type="button">✕</button>
+      </div>
+      <div class="shop-tabs">
+        <button id="tab-skins" class="tab-btn active" type="button">Cat Chefs</button>
+        <button id="tab-themes" class="tab-btn" type="button">Bar Themes</button>
+      </div>
+      <div id="shop-grid" class="shop-grid"></div>
+    </div>
+  </div>
+
+  <!-- Level Clear Modal -->
+  <div id="modal-clear" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card gameover-modal">
+      <div class="go-badge">🎉</div>
+      <h2 id="lbl-clear-title">Order Complete!</h2>
+      <p id="lbl-clear-sub" class="go-sub">Chef Cat is thrilled with your service!</p>
+      <div class="go-stats">
+        <div class="go-stat">
+          <span id="lbl-cl-score">SCORE</span>
+          <strong id="cl-score">0</strong>
+        </div>
+        <div class="go-stat">
+          <span id="lbl-cl-time">TIME BONUS</span>
+          <strong id="cl-time">+0</strong>
+        </div>
+        <div class="go-stat">
+          <span id="lbl-cl-combo">MAX COMBO</span>
+          <strong id="cl-combo">×1</strong>
+        </div>
+        <div class="go-stat">
+          <span id="lbl-cl-coins">COINS</span>
+          <strong id="cl-coins">+0 🪙</strong>
+        </div>
+      </div>
+      <div class="go-actions">
+        <button id="btn-cl-double" class="secondary-btn double-btn" type="button">
+          🪙 <span id="lbl-cl-double">Double Level Coins</span> <small>🎬 AD</small>
+        </button>
+        <button id="btn-next-level" class="primary-btn revive-btn" type="button">
+          🍣 <span id="lbl-next-level">Next Level</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Time Up / Game Over Modal -->
+  <div id="modal-gameover" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card gameover-modal">
+      <div class="go-badge">🐾</div>
+      <h2 id="lbl-go-title">Time's Up!</h2>
+      <p id="lbl-go-sub" class="go-sub">The conveyor belt paused for a breather.</p>
+      <div class="go-stats">
+        <div class="go-stat">
+          <span id="lbl-go-score">SCORE</span>
+          <strong id="go-score">0</strong>
+        </div>
+        <div class="go-stat">
+          <span id="lbl-go-best">BEST</span>
+          <strong id="go-best">0</strong>
+        </div>
+        <div class="go-stat">
+          <span id="lbl-go-level">LEVEL</span>
+          <strong id="go-level">1</strong>
+        </div>
+        <div class="go-stat">
+          <span id="lbl-go-coins">COINS</span>
+          <strong id="go-coins">+0 🪙</strong>
+        </div>
+      </div>
+      <div class="go-actions">
+        <button id="btn-revive-time" class="primary-btn revive-btn" type="button">
+          ❄️ <span id="lbl-revive-time">Add +30s &amp; Continue</span> <small>🎬 AD</small>
+        </button>
+        <button id="btn-go-double" class="secondary-btn double-btn" type="button">
+          🪙 <span id="lbl-go-double">Double Run Coins</span> <small>🎬 AD</small>
+        </button>
+        <button id="btn-play-again" class="ghost-btn" type="button">
+          ↻ <span id="lbl-play-again">Retry Level</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="art.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

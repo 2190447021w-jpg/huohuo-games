@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- huohuo-platform:standalone -->
+<script>window.HUOHUO_TARGET = "standalone";</script>
+
+<!-- /huohuo-platform -->
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Matcha Cat 2048: Tea Tray — HuohuoStudio</title>
+  <meta name="description" content="Slide and merge Japanese matcha desserts on a cozy lacquered tea tray with your Cat Tea Master! Classic 4x4 and Zen 5x5 modes by HuohuoStudio." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%234f7f46%27/%3E%3Ccircle cx=%2732%27 cy=%2736%27 r=%2718%27 fill=%27%23f5f2e4%27/%3E%3Ccircle cx=%2732%27 cy=%2734%27 r=%2713%27 fill=%27%236eb854%27/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="sdk-adapter.js"></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-badge" aria-hidden="true">🍵</div>
+        <div>
+          <h1 id="uiTitle" class="title">Matcha Cat 2048</h1>
+          <span id="uiSubtitle" class="subtitle">Tea Tray · HuohuoStudio</span>
+        </div>
+      </div>
+
+      <div class="hud-pills">
+        <div class="pill score-pill">
+          <span id="lblScore" class="pill-label">SCORE</span>
+          <strong id="valScore">0</strong>
+        </div>
+        <div class="pill best-pill">
+          <span id="lblBest" class="pill-label">BEST</span>
+          <strong id="valBest">0</strong>
+        </div>
+        <div class="pill coin-pill">
+          <span class="pill-icon" aria-hidden="true">🪙</span>
+          <strong id="valCoins">0</strong>
+          <span id="badgeDouble" class="double-badge hidden">2×</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btnMode" class="icon-btn mode-btn" type="button" title="Switch Board Size">4×4 Classic</button>
+        <button id="btnShop" class="icon-btn shop-btn" type="button" title="Tea House Shop">🛍️ <span id="lblShopBtn">Shop</span></button>
+        <button id="btnSound" class="icon-btn" type="button" aria-label="Toggle Sound" title="Toggle Sound">🔊</button>
+        <button id="btnLang" class="icon-btn lang-btn" type="button" title="Switch Language">中文</button>
+        <button id="btnRestart" class="icon-btn restart-btn" type="button" aria-label="Restart" title="New Tray">↻</button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Desktop / Stacked Mobile Stage -->
+    <main class="stage-layout">
+      <!-- Left Panel: Cat Tea Master & Tea House Order -->
+      <aside class="side-panel left-panel">
+        <section class="card cat-card">
+          <div class="cat-stage-wrap">
+            <canvas id="catCanvas" width="240" height="146" aria-label="Cat Tea Master"></canvas>
+            <div id="catSpeech" class="cat-speech">Slide to brew sweet matcha treats!</div>
+          </div>
+          <div class="cat-meta">
+            <span id="catSkinName" class="cat-skin-name">Mochi Calico</span>
+            <span id="catMoodTag" class="cat-mood-tag">Cozy</span>
+          </div>
+        </section>
+
+        <section class="card order-card">
+          <div class="card-head">
+            <h2 id="lblOrderTitle" class="card-title">Tea House Order</h2>
+            <span id="valOrdersDone" class="order-count">0 served</span>
+          </div>
+          <div class="order-body">
+            <canvas id="orderIconCanvas" width="64" height="64" class="order-icon"></canvas>
+            <div class="order-info">
+              <div id="orderDesc" class="order-desc">Craft Red Bean Dorayaki</div>
+              <div id="orderTier" class="order-tier">Tier 16</div>
+              <div id="orderReward" class="order-reward">Reward: +25 🪙</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card tips-card">
+          <h2 id="lblControlsTitle" class="card-title">How to Play</h2>
+          <p id="lblControlsBody" class="tips-text">Swipe, drag, or use Arrow / WASD keys to slide desserts. Merge matching treats to evolve toward the Golden Matcha Parfait (2048)!</p>
+        </section>
+      </aside>
+
+      <!-- Center Panel: Interactive Tea Tray Canvas -->
+      <section class="center-stage">
+        <div id="mobileStrip" class="mobile-strip">
+          <div class="mobile-order-pill">
+            <span id="mobOrderIcon">🍡</span>
+            <span id="mobOrderText">Order: 16 (+25🪙)</span>
+          </div>
+          <div id="mobStatusText" class="mobile-status-pill">Swipe to merge</div>
+        </div>
+
+        <div id="boardWrap" class="board-wrap">
+          <canvas id="gameCanvas" width="540" height="620" style="touch-action:none" aria-label="Matcha Cat 2048 Tea Tray"></canvas>
+          <div id="swapBanner" class="swap-banner hidden">
+            <span id="swapBannerText">Tap two desserts to swap!</span>
+            <button id="btnCancelSwap" class="mini-cancel-btn" type="button">✕</button>
+          </div>
+          <div id="toastBanner" class="toast-banner hidden"></div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Boosters & Dessert Evolution Guide -->
+      <aside class="side-panel right-panel">
+        <section class="card boosters-card">
+          <div class="card-head">
+            <h2 id="lblBoostersTitle" class="card-title">Tea Boosters</h2>
+            <span id="lblAdTag" class="ad-hint">Reward</span>
+          </div>
+          <div class="boosters-grid">
+            <button id="btnUndo" class="booster-btn" type="button" data-booster="undo_move">
+              <span class="booster-icon">↩️</span>
+              <span class="booster-text">
+                <strong id="lblUndo">Undo Move</strong>
+                <small id="subUndo">Step back 1 turn</small>
+              </span>
+              <span class="booster-badge">▶ AD</span>
+            </button>
+
+            <button id="btnSwap" class="booster-btn" type="button" data-booster="swap_tiles">
+              <span class="booster-icon">🔀</span>
+              <span class="booster-text">
+                <strong id="lblSwap">Swap Tiles</strong>
+                <small id="subSwap">Switch any 2 treats</small>
+              </span>
+              <span class="booster-badge">▶ AD</span>
+            </button>
+
+            <button id="btnClearLow" class="booster-btn" type="button" data-booster="clear_low">
+              <span class="booster-icon">🧹</span>
+              <span class="booster-text">
+                <strong id="lblClearLow">Clear 2s &amp; 4s</strong>
+                <small id="subClearLow">Sweep small tiles</small>
+              </span>
+              <span class="booster-badge">▶ AD</span>
+            </button>
+
+            <button id="btnDoubleCoins" class="booster-btn" type="button" data-booster="double_coins">
+              <span class="booster-icon">✨</span>
+              <span class="booster-text">
+                <strong id="lblDoubleCoins">2× Coins (60s)</strong>
+                <small id="subDoubleCoins">Double all rewards</small>
+              </span>
+              <span class="booster-badge">▶ AD</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="card guide-card">
+          <div class="card-head">
+            <h2 id="lblGuideTitle" class="card-title">Dessert Menu</h2>
+            <span id="valMaxTier" class="order-count">Best: 2</span>
+          </div>
+          <div id="guideList" class="guide-list"></div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Mobile Bottom Boosters Dock -->
+    <nav class="mobile-dock" aria-label="Boosters">
+      <button id="mobUndo" class="dock-btn" type="button">
+        <span>↩️</span><small id="mobLblUndo">Undo</small>
+      </button>
+      <button id="mobSwap" class="dock-btn" type="button">
+        <span>🔀</span><small id="mobLblSwap">Swap</small>
+      </button>
+      <button id="mobClearLow" class="dock-btn" type="button">
+        <span>🧹</span><small id="mobLblClear">Clear</small>
+      </button>
+      <button id="mobDouble" class="dock-btn" type="button">
+        <span>✨</span><small id="mobLblDouble">2× Coins</small>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Shop Modal -->
+  <div id="shopModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shopModalTitle">
+    <div class="modal-card shop-modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="shopModalTitle">Tea House Shop</h2>
+          <p id="shopModalSub" class="modal-sub">Unlock Cat Tea Masters &amp; Lacquered Tea Trays</p>
+        </div>
+        <div class="modal-header-right">
+          <span class="pill coin-pill"><span>🪙</span> <strong id="shopCoins">0</strong></span>
+          <button id="btnCloseShop" class="icon-btn close-btn" type="button" aria-label="Close">✕</button>
+        </div>
+      </div>
+
+      <div class="shop-tabs">
+        <button id="tabSkins" class="tab-btn active" type="button">Cat Tea Masters</button>
+        <button id="tabThemes" class="tab-btn" type="button">Tea Trays</button>
+      </div>
+
+      <div id="shopGrid" class="shop-grid"></div>
+    </div>
+  </div>
+
+  <!-- Game Over / Victory Modal -->
+  <div id="resultModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="modal-card result-modal-card">
+      <div id="resultBadge" class="result-badge">🍵</div>
+      <h2 id="resultTitle">Tray Full!</h2>
+      <p id="resultSub" class="modal-sub">Your Cat Tea Master brewed a wonderful session.</p>
+
+      <div class="result-stats">
+        <div class="stat-box">
+          <span id="lblResScore">Score</span>
+          <strong id="resScore">0</strong>
+        </div>
+        <div class="stat-box">
+          <span id="lblResBest">Best</span>
+          <strong id="resBest">0</strong>
+        </div>
+        <div class="stat-box">
+          <span id="lblResCoins">Session Coins</span>
+          <strong id="resCoins">+0</strong>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button id="btnResDouble" class="primary-btn gold-btn" type="button">✨ Watch Ad: Double Session Coins</button>
+        <button id="btnResContinue" class="primary-btn green-btn hidden" type="button">Keep Playing (Endless)</button>
+        <button id="btnResUndo" class="secondary-btn" type="button">↩️ Watch Ad: Undo Last Move</button>
+        <button id="btnResRestart" class="primary-btn" type="button">↻ Play New Tray</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="art.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

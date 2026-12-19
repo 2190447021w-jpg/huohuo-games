@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- huohuo-platform:standalone -->
+<script>window.HUOHUO_TARGET = "standalone";</script>
+
+<!-- /huohuo-platform -->
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Ramen Cat Bolt: Bento Unpack</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="sdk-adapter.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">🍜</span>
+        <div class="brand-text">
+          <h1 id="ui-title">Ramen Cat Bolt</h1>
+          <span id="ui-subtitle" class="subtitle">Bento Unpack</span>
+        </div>
+      </div>
+
+      <div class="hud-pills">
+        <div class="pill level-pill">
+          <span id="lbl-level" class="pill-label">LEVEL</span>
+          <strong id="val-level">1 / 40</strong>
+        </div>
+        <div class="pill tray-pill">
+          <span id="lbl-trays" class="pill-label">TRAYS</span>
+          <strong id="val-trays">0 / 4</strong>
+        </div>
+        <div class="pill coin-pill">
+          <span class="pill-label" aria-hidden="true">🪙</span>
+          <strong id="val-coins">0</strong>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-mode" class="icon-btn text-btn" type="button" title="Switch Mode">📅 Daily</button>
+        <button id="btn-shop" class="icon-btn" type="button" title="Shop">🛍️</button>
+        <button id="btn-mute" class="icon-btn" type="button" title="Sound">🔊</button>
+        <button id="btn-lang" class="icon-btn lang-btn" type="button" title="Language">中文</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <aside class="side-panel">
+        <section class="card info-card">
+          <div class="card-head">
+            <span id="lbl-how-title" class="card-title">BENTO GUIDE</span>
+            <span id="badge-daily-status" class="status-tag hidden">DAILY</span>
+          </div>
+          <p id="lbl-how-body" class="how-body">Tap bright unlocked bolts to fill matching 3-slot trays above. Clear all bolts on a lid to slide it off!</p>
+          <div class="level-nav">
+            <button id="btn-prev-lvl" class="mini-btn" type="button">◀</button>
+            <span id="lbl-lvl-select" class="lvl-select-text">Level 1</span>
+            <button id="btn-next-lvl" class="mini-btn" type="button">▶</button>
+          </div>
+        </section>
+
+        <section class="card booster-card">
+          <div class="card-head">
+            <span id="lbl-boosters" class="card-title">CHEF BOOSTERS</span>
+          </div>
+          <div class="booster-list">
+            <button id="btn-undo" class="booster-btn" type="button">
+              <span class="b-ico">↩️</span>
+              <span class="b-txt">
+                <strong id="lbl-undo">Undo Tap</strong>
+                <small id="sub-undo">🎬 Watch Ad</small>
+              </span>
+            </button>
+            <button id="btn-extra-dock" class="booster-btn" type="button">
+              <span class="b-ico">📦</span>
+              <span class="b-txt">
+                <strong id="lbl-extra-dock">+1 Dock Slot</strong>
+                <small id="sub-extra-dock">🎬 Watch Ad</small>
+              </span>
+            </button>
+            <button id="btn-magnet" class="booster-btn" type="button">
+              <span class="b-ico">🧲</span>
+              <span class="b-txt">
+                <strong id="lbl-magnet">Magnet Clear</strong>
+                <small id="sub-magnet">🎬 Watch Ad</small>
+              </span>
+            </button>
+          </div>
+          <button id="btn-restart" class="restart-btn" type="button">🔄 Restart Level</button>
+        </section>
+      </aside>
+
+      <section class="game-column">
+        <div class="canvas-shell">
+          <canvas id="game-canvas" style="touch-action:none"></canvas>
+          <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="mobile-boosters">
+          <button id="m-btn-undo" class="m-boost-btn" type="button">
+            <span>↩️</span><small id="m-lbl-undo">Undo</small>
+          </button>
+          <button id="m-btn-extra-dock" class="m-boost-btn" type="button">
+            <span>📦</span><small id="m-lbl-extra-dock">+1 Slot</small>
+          </button>
+          <button id="m-btn-magnet" class="m-boost-btn" type="button">
+            <span>🧲</span><small id="m-lbl-magnet">Magnet</small>
+          </button>
+          <button id="m-btn-restart" class="m-boost-btn" type="button">
+            <span>🔄</span><small id="m-lbl-restart">Retry</small>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Level Clear Modal -->
+    <div id="modal-win" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card win-card">
+        <div class="modal-emoji">🍱✨</div>
+        <h2 id="win-title">Bento Packed!</h2>
+        <p id="win-desc" class="modal-sub">Every lid unpacked and every tray served fresh.</p>
+        <div class="reward-box">
+          <span id="win-reward-lbl">Reward</span>
+          <strong id="win-reward-val">+35 🪙</strong>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-double-coins" class="primary-btn gold-btn" type="button">🎬 2× Coins</button>
+          <button id="btn-next-level" class="primary-btn" type="button">Next Level ▶</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dock Full / Game Over Modal -->
+    <div id="modal-fail" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card fail-card">
+        <div class="modal-emoji">😿📦</div>
+        <h2 id="fail-title">Waiting Dock Full!</h2>
+        <p id="fail-desc" class="modal-sub">Open an extra slot or pack a tray with Magnet to keep cooking!</p>
+        <div class="modal-actions">
+          <button id="btn-fail-dock" class="primary-btn gold-btn" type="button">🎬 +1 Dock Slot</button>
+          <button id="btn-fail-magnet" class="primary-btn teal-btn" type="button">🎬 Magnet Clear</button>
+          <button id="btn-fail-retry" class="secondary-btn" type="button">🔄 Retry Level</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shop Modal -->
+    <div id="modal-shop" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card shop-card">
+        <div class="shop-head">
+          <h2 id="shop-title">Bento Kitchen Shop</h2>
+          <div class="shop-head-right">
+            <span class="shop-coins">🪙 <strong id="shop-coins-val">0</strong></span>
+            <button id="btn-shop-close" class="close-btn" type="button" aria-label="Close">✕</button>
+          </div>
+        </div>
+        <div class="shop-tabs">
+          <button id="tab-chefs" class="shop-tab active" type="button">🐱 Cat Chefs</button>
+          <button id="tab-themes" class="shop-tab" type="button">🪵 Counter Themes</button>
+        </div>
+        <div id="shop-grid" class="shop-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="art.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
