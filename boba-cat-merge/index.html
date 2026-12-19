@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- huohuo-platform:standalone -->
+<script>window.HUOHUO_TARGET = "standalone";</script>
+
+<!-- /huohuo-platform -->
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Boba Cat Merge: Tea Shop</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="sdk-adapter.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">🧋</span>
+        <div class="brand-text">
+          <h1 id="ui-title">Boba Cat Merge</h1>
+          <span id="ui-subtitle" class="subtitle">Tea Shop</span>
+        </div>
+      </div>
+      <div class="hud-pills">
+        <div class="pill score-pill">
+          <span id="lbl-score" class="pill-label">SCORE</span>
+          <strong id="val-score">0</strong>
+        </div>
+        <div class="pill best-pill">
+          <span id="lbl-best" class="pill-label">BEST</span>
+          <strong id="val-best">0</strong>
+        </div>
+        <div class="pill coin-pill">
+          <span class="coin-icon">🪙</span>
+          <strong id="val-coins">0</strong>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btn-shop" class="icon-btn" type="button" aria-label="Shop">🛍️</button>
+        <button id="btn-lang" class="icon-btn lang-btn" type="button">中文</button>
+        <button id="btn-mute" class="icon-btn" type="button" aria-label="Mute">🔊</button>
+        <button id="btn-restart" class="icon-btn" type="button" aria-label="Restart">↻</button>
+      </div>
+    </header>
+
+    <main class="stage-layout">
+      <aside class="side-panel left-panel">
+        <section class="card order-card" id="order-card-desktop">
+          <div class="card-head">
+            <span id="lbl-order" class="card-title">CUSTOMER ORDER</span>
+            <span id="order-reward" class="reward-tag">+50 🪙</span>
+          </div>
+          <div class="order-body">
+            <canvas id="order-icon-canvas" width="56" height="56"></canvas>
+            <div class="order-info">
+              <div id="order-desc" class="order-desc">Merge 1 Mini Milk Tea</div>
+              <div class="progress-track"><div id="order-bar" class="progress-fill"></div></div>
+              <div id="order-progress" class="order-progress">0 / 1</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card next-card">
+          <div class="card-head">
+            <span id="lbl-next" class="card-title">NEXT UP</span>
+            <span id="combo-badge" class="combo-badge hidden">COMBO ×2</span>
+          </div>
+          <div class="next-preview-wrap">
+            <canvas id="next-canvas" width="76" height="76"></canvas>
+            <div id="next-name" class="next-name">Tapioca Pearl</div>
+          </div>
+        </section>
+
+        <section class="card booster-card">
+          <div class="card-head">
+            <span id="lbl-boosters" class="card-title">CAFE BOOSTERS</span>
+          </div>
+          <div class="booster-grid">
+            <button id="btn-shake" class="booster-btn" type="button">
+              <span class="b-ico">🫨</span>
+              <span class="b-txt">
+                <strong id="lbl-shake">Shake Cup</strong>
+                <small id="sub-shake">🎬 Watch Ad</small>
+              </span>
+            </button>
+            <button id="btn-pop" class="booster-btn" type="button">
+              <span class="b-ico">✨</span>
+              <span class="b-txt">
+                <strong id="lbl-pop">Pop Any Item</strong>
+                <small id="sub-pop">🎬 Watch Ad</small>
+              </span>
+            </button>
+          </div>
+          <div id="pop-mode-banner" class="pop-banner hidden">
+            <span id="lbl-pop-hint">Tap any item in the cup to pop it!</span>
+            <button id="btn-pop-cancel" type="button">✕</button>
+          </div>
+        </section>
+      </aside>
+
+      <section class="game-column">
+        <div class="mobile-strip">
+          <div class="mobile-order" id="mobile-order-box">
+            <span class="mo-badge">📋</span>
+            <span id="m-order-desc" class="mo-text">Merge 1 Mini Milk Tea</span>
+            <span id="m-order-prog" class="mo-prog">0/1</span>
+            <span id="m-order-rew" class="mo-rew">+50🪙</span>
+          </div>
+          <div class="mobile-next">
+            <span id="m-lbl-next">NEXT</span>
+            <canvas id="m-next-canvas" width="36" height="36"></canvas>
+          </div>
+        </div>
+
+        <div class="canvas-shell" id="canvas-shell">
+          <canvas id="game-canvas" width="440" height="640" style="touch-action:none"></canvas>
+          <div id="toast-layer" class="toast-layer"></div>
+        </div>
+
+        <div class="mobile-boosters">
+          <button id="m-btn-shake" class="m-booster-btn" type="button">🫨 <span id="m-lbl-shake">Shake</span> <em>AD</em></button>
+          <button id="m-btn-pop" class="m-booster-btn" type="button">✨ <span id="m-lbl-pop">Pop</span> <em>AD</em></button>
+          <button id="m-btn-evo" class="m-booster-btn secondary" type="button">🧋 <span id="m-lbl-evo">Menu</span></button>
+        </div>
+      </section>
+
+      <aside class="side-panel right-panel">
+        <section class="card evo-card">
+          <div class="card-head">
+            <span id="lbl-evo" class="card-title">MERGE MENU</span>
+            <span id="evo-count" class="reward-tag">1 / 10</span>
+          </div>
+          <div id="evo-list" class="evo-list"></div>
+        </section>
+        <div class="controls-tip" id="lbl-controls">
+          Move mouse or drag to aim · Click / Release / Space to drop
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Shop Modal -->
+  <div id="modal-shop" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card shop-modal">
+      <div class="modal-head">
+        <h2 id="lbl-shop-title">Cat Cafe Shop</h2>
+        <div class="modal-coins">🪙 <span id="shop-coins">0</span></div>
+        <button id="btn-shop-close" class="close-btn" type="button">✕</button>
+      </div>
+      <div class="shop-tabs">
+        <button id="tab-skins" class="tab-btn active" type="button">Cat Baristas</button>
+        <button id="tab-themes" class="tab-btn" type="button">Shop Themes</button>
+      </div>
+      <div id="shop-grid" class="shop-grid"></div>
+    </div>
+  </div>
+
+  <!-- Evolution Modal (Mobile) -->
+  <div id="modal-evo" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card evo-modal">
+      <div class="modal-head">
+        <h2 id="lbl-evo-modal">Boba Merge Menu</h2>
+        <button id="btn-evo-close" class="close-btn" type="button">✕</button>
+      </div>
+      <div id="evo-modal-list" class="evo-list"></div>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div id="modal-gameover" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card gameover-modal">
+      <div class="go-cat">😿🧋</div>
+      <h2 id="lbl-go-title">Cup Overflowed!</h2>
+      <p id="lbl-go-sub" class="go-sub">Your boba cup is packed to the brim!</p>
+      <div class="go-stats">
+        <div class="go-stat">
+          <span id="lbl-go-score">Score</span>
+          <strong id="go-score">0</strong>
+        </div>
+        <div class="go-stat">
+          <span id="lbl-go-best">Best</span>
+          <strong id="go-best">0</strong>
+        </div>
+        <div class="go-stat">
+          <span id="lbl-go-coins">Run Coins</span>
+          <strong id="go-coins">+0 🪙</strong>
+        </div>
+      </div>
+      <div class="go-actions">
+        <button id="btn-revive" class="cta-btn primary" type="button">
+          🎬 <span id="lbl-revive">Revive &amp; Clear Top 40%</span>
+        </button>
+        <button id="btn-double-coins" class="cta-btn gold" type="button">
+          🎬 <span id="lbl-double">×2 Run Coins</span>
+        </button>
+        <button id="btn-play-again" class="cta-btn secondary" type="button">
+          ↻ <span id="lbl-play-again">New Cup</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="art.js"></script>
+  <script src="physics.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
