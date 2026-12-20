@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>HexaCore: Tactical Grid</title>
+  <meta name="description" content="HexaCore: Tactical Grid — a strategic hexagonal block puzzle with 3-axis line clears, chain overdrive and roguelite module drafts.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230A0F1A'/%3E%3Cpolygon points='32,6 55,19 55,45 32,58 9,45 9,19' fill='none' stroke='%2322D3EE' stroke-width='4'/%3E%3Cpolygon points='32,20 43,26 43,38 32,44 21,38 21,26' fill='%23F59E0B'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="sdk-adapter.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" fill="none" stroke="currentColor" stroke-width="2.4"/><polygon points="20,12 27,16 27,24 20,28 13,24 13,16" fill="#F59E0B"/></svg>
+        <div class="brand-text"><h1>HEXACORE</h1><span id="ui-sub">TACTICAL GRID</span></div>
+      </div>
+      <nav class="modes" aria-label="Mode">
+        <button class="mode-btn active" data-mode="campaign" id="mode-campaign" type="button">Campaign</button>
+        <button class="mode-btn" data-mode="endless" id="mode-endless" type="button">Endless</button>
+        <button class="mode-btn" data-mode="daily" id="mode-daily" type="button">Daily Grid</button>
+      </nav>
+      <div class="top-actions">
+        <button id="btn-arsenal" class="icon-btn" type="button" title="Arsenal"><span class="shard-ico">◆</span> <span id="val-shards-top">0</span></button>
+        <button id="btn-lang" class="icon-btn" type="button">中文</button>
+        <button id="btn-mute" class="icon-btn" type="button" aria-label="Sound">♪</button>
+        <button id="btn-restart" class="icon-btn" type="button" aria-label="Restart">↻</button>
+      </div>
+    </header>
+
+    <section class="hud">
+      <div class="hud-cell"><span id="lbl-stage" class="hud-lbl">STAGE</span><strong id="val-stage">1</strong></div>
+      <div class="hud-cell score"><span id="lbl-score" class="hud-lbl">SCORE</span><strong id="val-score">0</strong></div>
+      <div class="hud-cell goal">
+        <div class="goal-head"><span id="lbl-target" class="hud-lbl">TARGET</span><strong id="val-target">0 / 600</strong></div>
+        <div class="track"><div id="goal-bar" class="fill"></div></div>
+      </div>
+      <div class="hud-cell"><span id="lbl-chain" class="hud-lbl">CHAIN</span><strong id="val-chain">×1</strong></div>
+      <div class="hud-cell"><span id="lbl-best" class="hud-lbl">BEST</span><strong id="val-best">0</strong></div>
+    </section>
+
+    <main class="board-wrap" id="board-wrap">
+      <canvas id="board" style="touch-action:none"></canvas>
+      <div id="hint" class="hint"></div>
+      <div id="toast" class="toast" hidden></div>
+    </main>
+
+    <section class="tray-zone">
+      <div class="tray-tools left-tools">
+        <button id="btn-hold" class="tool-btn hold-btn" type="button"><span class="t-ico">▣</span><span id="lbl-hold" class="t-lbl">HOLD</span></button>
+      </div>
+      <div id="tray" class="tray"></div>
+      <div class="tray-tools right-tools">
+        <button id="btn-rotate" class="tool-btn" type="button"><span class="t-ico">⟳</span><span id="lbl-rotate" class="t-lbl">ROTATE</span></button>
+        <button id="btn-undo" class="tool-btn ad-tool" type="button"><span class="t-ico">↶</span><span id="lbl-undo" class="t-lbl">UNDO</span><small id="sub-undo" class="ad-tag">▶ AD</small></button>
+        <button id="btn-swap" class="tool-btn ad-tool" type="button"><span class="t-ico">⇄</span><span id="lbl-swap" class="t-lbl">SWAP</span><small class="ad-tag">▶ AD</small></button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 3-pick-1 draft -->
+  <div id="ov-draft" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="panel draft-panel">
+      <div class="panel-kicker" id="draft-kicker">STAGE 1 CLEARED</div>
+      <h2 id="draft-title">CHOOSE A TACTICAL MODULE</h2>
+      <div id="draft-cards" class="draft-cards"></div>
+      <div class="panel-actions">
+        <button id="btn-reroll" class="btn ad" type="button">▶ Reroll Draft (Watch Ad)</button>
+        <button id="btn-skip-draft" class="btn ghost" type="button">Skip</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- grid locked -->
+  <div id="ov-stuck" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="panel stuck-panel">
+      <div class="panel-kicker warn" id="stuck-kicker">GRID LOCKED</div>
+      <h2 id="stuck-title">NO MODULE FITS</h2>
+      <p id="stuck-text">Purge the central cluster to keep this run going.</p>
+      <button id="btn-purge" class="btn ad big" type="button">▶ Emergency Purge (Watch Ad)</button>
+      <button id="btn-end-run" class="btn ghost" type="button">End Run</button>
+    </div>
+  </div>
+
+  <!-- summary -->
+  <div id="ov-summary" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="panel summary-panel">
+      <div class="panel-kicker" id="sum-kicker">RUN COMPLETE</div>
+      <h2 id="sum-title">GRID REPORT</h2>
+      <div class="sum-grid">
+        <div><span id="lbl-sum-score">SCORE</span><strong id="sum-score">0</strong></div>
+        <div><span id="lbl-sum-stage">STAGE</span><strong id="sum-stage">1</strong></div>
+        <div><span id="lbl-sum-lines">LINES</span><strong id="sum-lines">0</strong></div>
+        <div><span id="lbl-sum-chain">BEST CHAIN</span><strong id="sum-chain">×1</strong></div>
+      </div>
+      <div class="sum-shards"><span class="shard-ico">◆</span> <span id="lbl-sum-shards">CORE SHARDS</span> <strong id="sum-shards">+0</strong></div>
+      <button id="btn-double" class="btn ad big" type="button">▶ 2× Core Shards (Watch Ad)</button>
+      <div class="panel-actions">
+        <button id="btn-again" class="btn primary" type="button">Play Again</button>
+        <button id="btn-sum-arsenal" class="btn ghost" type="button">Arsenal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- arsenal -->
+  <div id="ov-arsenal" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="panel arsenal-panel">
+      <div class="arsenal-head">
+        <h2 id="arsenal-title">ARSENAL</h2>
+        <div class="shard-balance"><span class="shard-ico">◆</span> <strong id="val-shards">0</strong></div>
+        <button id="btn-close-arsenal" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <h3 id="lbl-chassis" class="arsenal-sub">BOARD CHASSIS</h3>
+      <div id="chassis-list" class="arsenal-list"></div>
+      <h3 id="lbl-chips" class="arsenal-sub">STARTING LOADOUT CHIP <small id="lbl-chip-note">(1 active per run)</small></h3>
+      <div id="chip-list" class="arsenal-list"></div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
