@@ -139,31 +139,9 @@
   };
 
   function simulateRewarded() {
-    // Local / itch.io: no ad network. Show a short fake "ad" so the reward flow can be tested.
-    // Never grants a reward on real platforms.
-    return new Promise(function (resolve) {
-      var box = document.createElement('div');
-      box.setAttribute('data-huohuo-fake-ad', '1');
-      box.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:rgba(8,10,12,.94);color:#f7eddf;display:flex;flex-direction:column;align-items:center;justify-content:center;font:16px system-ui,sans-serif;text-align:center;padding:24px';
-      var left = 3;
-      box.innerHTML = '<div style="font-size:13px;letter-spacing:.2em;opacity:.7">TEST AD (local only)</div>' +
-        '<div data-count style="font-size:48px;margin:12px 0">3</div>' +
-        '<div style="opacity:.8">Rewarded video placeholder</div>';
-      document.body.appendChild(box);
-      emitPause('fake-ad');
-      var iv = setInterval(function () {
-        left--;
-        var c = box.querySelector('[data-count]');
-        if (c) c.textContent = String(Math.max(left, 0));
-        if (left <= 0) {
-          clearInterval(iv);
-          box.remove();
-          state.adActive = false;
-          emitResume('fake-ad');
-          resolve({ rewarded: true, simulated: true });
-        }
-      }, 1000);
-    });
+    // itch.io / own website: there is no ad network, so the optional reward is granted directly
+    // without any placeholder overlay. Never used on real ad platforms.
+    return Promise.resolve({ rewarded: true, simulated: true });
   }
 
   // ---- GamePix SDK v3 (https://partners.gamepix.com/sdk/doc/javascript)
@@ -274,17 +252,16 @@
     // v2 storage: storage type removed, Bridge picks cloud/local automatically; get(key) resolves to the value (or null).
     save: function (k, v) {
       var b = global.bridge;
-      lsSet(k, v);
-      if (!b) return Promise.resolve(true);
+      if (!b) return Promise.resolve(lsSet(k, v));
       return withTimeout(Promise.resolve().then(function () { return b.storage.set(k, JSON.stringify(v)); }).then(function () { return true; }), 5000, true);
     },
     load: function (k) {
       var b = global.bridge;
       if (!b) return Promise.resolve(lsGet(k));
       return withTimeout(Promise.resolve().then(function () { return b.storage.get(k); }).then(function (d) {
-        if (d == null) return lsGet(k);
-        try { return typeof d === 'string' ? JSON.parse(d) : d; } catch (e) { return lsGet(k); }
-      }), 5000, lsGet(k));
+        if (d == null) return null;
+        try { return typeof d === 'string' ? JSON.parse(d) : d; } catch (e) { return null; }
+      }), 5000, null);
     }
   };
 
@@ -568,11 +545,11 @@
 
     saveData: function (data, key) {
       var k = key || state.saveKey;
-      return Promise.resolve().then(function () { return driver().save(k, data); }).catch(function () { return lsSet(k, data); });
+      return Promise.resolve().then(function () { return driver().save(k, data); }).catch(function () { return state.target === 'playgama' ? false : lsSet(k, data); });
     },
     loadData: function (key) {
       var k = key || state.saveKey;
-      return Promise.resolve().then(function () { return driver().load(k); }).catch(function () { return lsGet(k); });
+      return Promise.resolve().then(function () { return driver().load(k); }).catch(function () { return state.target === 'playgama' ? null : lsGet(k); });
     },
 
     getLog: function () { return state.log.slice(); }

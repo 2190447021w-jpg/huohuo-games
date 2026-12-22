@@ -3,7 +3,9 @@
 "use strict";
 const Ink = global.Ink;
 const D = Ink.DATA;
-const P = Ink.P; // platform layer from main.js
+// Platform layer (Ink.P) is defined in main.js, which loads after this file:
+// always resolve it at call time, never capture it while this file is loading.
+const P = { storageGet(k) { return Ink.P.storageGet(k); }, storageSet(k, v) { return Ink.P.storageSet(k, v); } };
 const W = 390, H = 844;
 const LANE = { top: 84, left: 26, right: 364 };
 const GATE = { y: 392, h: 26 };
@@ -132,7 +134,7 @@ function startRun(mode, chapter) {
   S.floats.push({ kind: "banner", text: isZh() ? ch.zh : ch.en, sub: mode === "daily" ? T("daily") + " · " + (isZh() ? S.daily.goal.zh : S.daily.goal.en) : mode === "endless" ? T("endless") : (isZh() ? ch.subZh : ch.subEn), t: 0, dur: 2.2 });
   Ink.sdkGameplay && Ink.sdkGameplay(true);
 }
-function goMenu() { S.scene = "menu"; S.menuPanel = null; S.modal = null; S.over = false; Ink.sdkGameplay && Ink.sdkGameplay(false); }
+function goMenu() { S.scene = "menu"; S.menuPanel = null; S.modal = null; S.over = false; Ink.sdkGameplay && Ink.sdkGameplay(false); Ink.naturalBreak && Ink.naturalBreak("return_to_menu"); }
 
 // ---------------- 征兵 ----------------
 function pickGlyph() {
@@ -587,6 +589,7 @@ function endRun(victory) {
   writeSave();
   sfx(victory ? "hero" : "fail");
   Ink.sdkGameplay && Ink.sdkGameplay(false);
+  Ink.naturalBreak && Ink.naturalBreak(S.mode === "campaign" && victory ? "chapter_result" : "run_end");
 }
 function wavesClearedNow() { return S.victory ? S.wave : Math.max(0, S.wave - 1); }
 

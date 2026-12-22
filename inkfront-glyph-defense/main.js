@@ -8,6 +8,9 @@ const G = (typeof GameGlobal !== "undefined" && GameGlobal) ? GameGlobal : globa
 
 // ---------------- 平台层 ----------------
 let mainCanvas = null;
+const SAVE_KEY = "inkfront_save_v1";
+// Playgama: progress is stored only through Bridge storage (kept in memory here, written through HuohuoSDK).
+const BRIDGE_STORE = { on: false, mem: {} };
 const P = Ink.P = {
   isWx: IS_WX,
   makeCanvas(w, h) {
@@ -21,12 +24,19 @@ const P = Ink.P = {
     return new Image();
   },
   storageGet(k) {
+    if (BRIDGE_STORE.on) { const v = BRIDGE_STORE.mem[k]; return v == null ? null : JSON.parse(JSON.stringify(v)); }
     try {
       if (IS_WX) { const v = WX.getStorageSync(k); return v === "" || v == null ? null : (typeof v === "string" ? JSON.parse(v) : v); }
       const s = localStorage.getItem(k); return s == null ? null : JSON.parse(s);
     } catch (e) { return null; }
   },
   storageSet(k, v) {
+    if (BRIDGE_STORE.on) {
+      const copy = JSON.parse(JSON.stringify(v));
+      BRIDGE_STORE.mem[k] = copy;
+      try { const sdk = G.HuohuoSDK; if (sdk && sdk.saveData) Promise.resolve(sdk.saveData(copy, k)).catch(() => {}); } catch (e) {}
+      return;
+    }
     try {
       if (IS_WX) { WX.setStorageSync(k, v); return; }
       localStorage.setItem(k, JSON.stringify(v));
@@ -92,6 +102,41 @@ Ink.showRewarded = function (placement) {
     }).catch(() => false);
   }
   return Promise.resolve(true);
+};
+// Platform pause / resume / host mute (tab hidden, platform mute, ads).
+Ink.sysPaused = false;
+Ink.hostMuted = false;
+function applyAudioGate() {
+  try {
+    if (!rawAudio) return;
+    if (rawAudio.setHostMuted) rawAudio.setHostMuted(Ink.hostMuted);
+    if (Ink.sysPaused) rawAudio.pauseForAd && rawAudio.pauseForAd();
+    else rawAudio.resumeAfterAd && rawAudio.resumeAfterAd();
+  } catch (e) {}
+}
+if (SDK) {
+  try {
+    SDK.onPause && SDK.onPause(() => { Ink.sysPaused = true; applyAudioGate(); });
+    SDK.onResume && SDK.onResume(() => { Ink.sysPaused = false; applyAudioGate(); });
+    SDK.onHostMute && SDK.onHostMute(m => { Ink.hostMuted = !!m; applyAudioGate(); });
+  } catch (e) {}
+}
+// Interstitial at a natural break (Playgama only). Frequency is left to the Bridge: no cooldown in the game or adapter call.
+Ink.naturalBreak = function (placement) {
+  try {
+    if (!SDK || SDK.target !== "playgama" || !SDK.showInterstitial) return Promise.resolve(null);
+    return Promise.resolve(SDK.showInterstitial(placement, { minGapMs: 0 })).catch(() => null);
+  } catch (e) { return Promise.resolve(null); }
+};
+// Platforms without an ad network (itch.io, studio site): rewards are granted directly, buttons do not mention ads.
+Ink.noAdNetwork = function () {
+  try {
+    if (IS_WX) return false;
+    if (!SDK) return true;
+    const t = SDK.target || G.HUOHUO_TARGET || null;
+    if (!t) return true; // adapter not initialized yet and no platform injected: local / studio site
+    return t === "standalone";
+  } catch (e) { return false; }
 };
 Ink.sdkGameplay = function (on) { try { if (SDK) { if (on && SDK.gameplayStart) SDK.gameplayStart(); if (!on && SDK.gameplayStop) SDK.gameplayStop(); } } catch (e) {} };
 
@@ -239,6 +284,7 @@ function bindInput() {
 let last = P.now(), fpsAcc = 0, fpsN = 0, fps = 60, loadingNotified = false;
 function frame(now) {
   let rdt = (now - last) / 1000; last = now; rdt = Math.min(rdt, 0.05);
+  if (Ink.sysPaused) rdt = 0; // paused by platform / ad: keep drawing, do not advance the battle
   fpsAcc += rdt; fpsN++; if (fpsAcc > 1) { fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; }
   if (assetsReady) {
     E.update(rdt);
@@ -277,16 +323,49 @@ G.__ink = {
 };
 
 // ---------------- 启动 ----------------
-function boot() {
-  if (IS_WX) mainCanvas = mainCanvas; // 首个画布已创建
-  resize();
+function isPlaygama() { try { return !!SDK && (SDK.target === "playgama" || G.HUOHUO_TARGET === "playgama"); } catch (e) { return false; } }
+function applyBridgeLanguage() {
+  if (!isPlaygama() || G.INKFRONT_FORCE_LANG) return;
+  try {
+    if (typeof location !== "undefined" && /[?&]lang=(zh|en)/.test(location.search || "")) return;
+    const l = String((G.bridge && G.bridge.platform && G.bridge.platform.language) || "").toLowerCase();
+    if (l) Ink.lang = l.indexOf("zh") === 0 ? "zh" : "en";
+  } catch (e) {}
+}
+async function loadBridgeSave() {
+  if (!isPlaygama() || !SDK.loadData) return;
+  let v = null;
+  try { v = await SDK.loadData(SAVE_KEY); } catch (e) { v = null; }
+  if (typeof v === "string") { try { v = JSON.parse(v); } catch (e) { v = null; } }
+  BRIDGE_STORE.mem[SAVE_KEY] = (v && typeof v === "object") ? v : null;
+  BRIDGE_STORE.on = true;
+}
+function startGame() {
   E.loadSave();
   if (E.Save.muted && rawAudio && rawAudio.setMuted) rawAudio.setMuted(true);
+  if (SDK && SDK.hostMuted) { Ink.hostMuted = true; applyAudioGate(); }
   R.initPaper();
   bindInput();
-  try { SDK && SDK.init && SDK.init(); SDK && SDK.gameLoadingStart && SDK.gameLoadingStart(); } catch (e) {}
-  Promise.all([loadImages(), loadFonts()]).then(() => { assetsReady = true; });
+  Promise.all([loadImages(), loadFonts()]).then(() => {
+    try { SDK && SDK.loadingProgress && SDK.loadingProgress(90); } catch (e) {}
+    assetsReady = true;
+  });
   P.raf(frame);
+}
+async function boot() {
+  if (IS_WX) mainCanvas = mainCanvas; // 首个画布已创建
+  resize();
+  if (isPlaygama()) {
+    // Bridge first, then the game: initialize, restore progress from Bridge storage, then load assets.
+    try { await SDK.init(); } catch (e) {}
+    try { SDK.gameLoadingStart && SDK.gameLoadingStart(); } catch (e) {}
+    applyBridgeLanguage();
+    await loadBridgeSave();
+    startGame();
+    return;
+  }
+  try { SDK && SDK.init && SDK.init(); SDK && SDK.gameLoadingStart && SDK.gameLoadingStart(); } catch (e) {}
+  startGame();
 }
 boot();
 })(typeof GameGlobal !== "undefined" && GameGlobal ? GameGlobal : (typeof globalThis !== "undefined" ? globalThis : this));

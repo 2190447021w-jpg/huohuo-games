@@ -54,6 +54,7 @@ function redButton(g, r, label, size, enabled) {
   fitText(g, label, r.x + r.w / 2, r.y + r.h / 2 + 1, size || 22, BRUSH, "#f8ecd2", r.w - 16);
   g.restore();
 }
+const noAdNet = () => !!(Ink.noAdNetwork && Ink.noAdNetwork());
 function adButton(g, r, label, enabled) {
   g.save(); if (enabled === false) g.globalAlpha = 0.45;
   g.fillStyle = "rgba(16,12,9,0.9)"; rr(g, r.x, r.y, r.w, r.h, r.h / 2); g.fill();
@@ -472,7 +473,7 @@ function drawHud(g) {
   fitText(g, T("sound"), rm.x + 20, cy + 1, 12, SERIF, "#c8a45c", 34, "center", null, 0, 700);
   text(g, muted ? T("off") : T("on"), rm.x + 51, cy + 1, px(isZh() ? 19 : 13, isZh() ? BRUSH : SERIF, 700), muted ? "#8a7e6a" : "#f4e6c8");
   // 激励视频：粮草补给
-  if (S.supplyUsedWave !== S.wave && !S.over && !S.modal) adButton(g, UI.adSupply, T("adSupply"));
+  if (S.supplyUsedWave !== S.wave && !S.over && !S.modal) adButton(g, UI.adSupply, T(noAdNet() ? "supplyFree" : "adSupply"));
   // 每日目标
   if (S.mode === "daily" && S.daily) {
     const p = E.goalProgress();
@@ -581,8 +582,9 @@ function drawDecree(g) {
     if (picked) drawSeal(g, w / 2 - 18, y + h - 30, 26, isZh() ? "准" : "OK", -0.15);
     g.restore();
   }
-  adButton(g, DECREE_REFRESH, T("refresh"), m.picked < 0);
-  adButton(g, DECREE_ALL, T("takeAll"), m.picked < 0);
+  const noAds = noAdNet();
+  adButton(g, DECREE_REFRESH, T(noAds ? "refreshFree" : "refresh"), m.picked < 0);
+  adButton(g, DECREE_ALL, T(noAds ? "takeAllFree" : "takeAll"), m.picked < 0);
   const taken = Object.keys(S.decreesLv);
   if (taken.length) {
     const names = taken.map(id => { const d = D.DECREES.find(x => x.id === id); return (isZh() ? d.zh : d.en) + (S.decreesLv[id] > 1 ? "×" + S.decreesLv[id] : ""); }).join(" · ");
@@ -618,7 +620,7 @@ function drawRevive(g) {
   g.save(); g.fillStyle = "rgba(6,5,4,0.82)"; g.fillRect(0, 0, W, H);
   text(g, T("reviveTitle"), W / 2, 330, px(isZh() ? 56 : 38, BRUSH), "#d8402e", "center", "middle", "rgba(0,0,0,0.9)", 7);
   fitText(g, T("reviveDesc"), W / 2, 400, 14, SERIF, "#e8dcc0", 340, "center", null, 0, 700);
-  adButton(g, REVIVE_BTN, T("revive"));
+  adButton(g, REVIVE_BTN, T(noAdNet() ? "reviveFree" : "revive"));
   panel(g, GIVEUP_BTN); fitText(g, T("giveUp"), GIVEUP_BTN.x + GIVEUP_BTN.w / 2, GIVEUP_BTN.y + GIVEUP_BTN.h / 2, 16, isZh() ? BRUSH : SERIF, "#d8c39a", GIVEUP_BTN.w - 12, "center", null, 0, 700);
   g.restore();
 }
@@ -651,7 +653,7 @@ function drawResult(g) {
   text(g, T("merit"), 135, 411, px(isZh() ? 22 : 16, isZh() ? BRUSH : SERIF, 700), "#c8a45c");
   text(g, "+" + S.meritEarned + (S.doubled ? " ✓" : ""), 225, 411, px(30, BRUSH), "#ffd45a");
   text(g, T("merit") + " " + E.Save.merit, W / 2, 460, px(14, SERIF, 700), "#d8c39a");
-  if (!S.doubled) adButton(g, RES.dbl, T("doubleMerit"));
+  if (!S.doubled) adButton(g, RES.dbl, T(noAdNet() ? "doubleFree" : "doubleMerit"));
   const nextOk = resultButtons();
   if (nextOk) {
     redButton(g, RES.again, T("again"), isZh() ? 24 : 18);
