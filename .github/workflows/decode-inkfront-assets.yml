@@ -1,0 +1,34 @@
+name: decode-inkfront-assets
+on:
+  push:
+    branches: [main]
+    paths: ['.inkfront-b64/**']
+permissions:
+  contents: write
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Decode base64 assets
+        run: |
+          set -euo pipefail
+          cd .inkfront-b64
+          for f in *.b64; do
+            rel="${f%.b64}"
+            rel="${rel/_//}"
+            mkdir -p "../inkfront-glyph-defense/assets/$(dirname "$rel")"
+            base64 -d "$f" > "../inkfront-glyph-defense/assets/$rel"
+          done
+          cd ..
+          git hash-object inkfront-glyph-defense/assets/audio/*
+      - name: Commit decoded assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add inkfront-glyph-defense/assets
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "Decode inkfront binary assets from base64 [skip ci]"
+          git push origin HEAD:main
